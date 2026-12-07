@@ -1,36 +1,39 @@
-class write_monitor#(parameter WIDTH =8) extends uvm_monitor;
-  `uvm_component_param_utils(write_monitor#(WIDTH))
+class write_monitor extends uvm_monitor;
+  `uvm_component_utils(write_monitor)
   
-  virtual intf#(WIDTH) vif;
-  uvm_analysis_port#(write_item#(WIDTH)) wp;
+  write_item req;
   
-  function new(string name = "write monitor", uvm_component parent= null);
+  virtual my_interface vif;
+  
+  uvm_analysis_port#(write_item) mon_exp;
+  
+  function new(string name = "write_monitor", uvm_component parent);
     super.new(name, parent);
-    wp = new("wp", this);
   endfunction
   
-  virtual function void build_phase(uvm_phase phase);
+  function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    if(!uvm_config_db#(virtual intf#(WIDTH))::get(this,"", "vif", vif)) begin
-      `uvm_fatal("Write monitor", "vif not found")
-    end
+    mon_exp = new("mon_exp", this);
+    if(!uvm_config_db#(virtual my_interface)::get(this,"","vif",vif))
+      begin
+        `uvm_fatal("MON", "couldnt get vif")
+      end
   endfunction
   
-  virtual task run_phase(uvm_phase phase);
+  task run_phase(uvm_phase phase);
+    `uvm_info("MON", "starting receiving results from dut", UVM_DEBUG)
+    wait(vif.rst == 0);
     forever begin
       @(posedge vif.wclk);
-      if(vif.w_en && !vif.full) begin
-        write_item#(WIDTH) tr;
-        
-        tr = write_item#(WIDTH)::type_id::create("tr");
-        
-        tr.d_in = vif.d_in;
-        tr.w_en = vif.w_en;
-        
-        wp.write(tr);
-      end
+      #1step
+      req = write_item::type_id::create("req");
+      //vif.display();
+      req.w_en = vif.w_en;
+      req.d_in = vif.d_in;
+      req.full = vif.full;
+      mon_exp.write(req);
+      
     end
   endtask
   
 endclass
-  
