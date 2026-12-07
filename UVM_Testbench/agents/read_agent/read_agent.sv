@@ -1,36 +1,28 @@
-class read_agent#(parameter WIDTH=8) extends uvm_agent;
-  `uvm_component_param_utils(read_agent#(WIDTH))
+class read_agent extends uvm_agent;
+  `uvm_component_utils(read_agent)
   
-  read_driver#(WIDTH) rd;
-  read_monitor#(WIDTH) rm;
+  uvm_sequencer#(read_item) r_seqr;
+  read_driver r_drv;
+  read_monitor r_mon;
   
-  uvm_sequencer#(read_item#(WIDTH)) seqr;
-  
-  uvm_analysis_port #(read_item#(WIDTH)) ap;
-  
-  function new(string name = "read_agent", uvm_component parent = null);
+  function new(string name = "read_agent", uvm_component parent);
     super.new(name, parent);
   endfunction
   
-  virtual function void build_phase(uvm_phase phase);
+  function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    rm = read_monitor#(WIDTH)::type_id::create("read_monitor", this);
-    
+    r_mon = read_monitor::type_id::create("r_mon", this);
     if(get_is_active() == UVM_ACTIVE) begin
-      seqr = uvm_sequencer#(read_item#(WIDTH))::type_id::create("seqr", this);
-      rd = read_driver#(WIDTH)::type_id::create("rd", this);
+      `uvm_info("RD AGENT", "Agent active", UVM_HIGH)
+      r_seqr = uvm_sequencer#(read_item)::type_id::create("r_seqr", this);
+      r_drv = read_driver::type_id::create("r_drv", this);
     end
   endfunction
   
-  virtual function void connect_phase(uvm_phase phase);
+  function void connect_phase(uvm_phase phase);
     super.connect_phase(phase);
-    
     if(get_is_active() == UVM_ACTIVE) begin
-      rd.seq_item_port.connect(seqr.seq_item_export);
+      r_drv.seq_item_port.connect(r_seqr.seq_item_export);
     end
-    
-    ap = rm.rp;
   endfunction
 endclass
-    
-    
