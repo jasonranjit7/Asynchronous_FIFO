@@ -1,4 +1,3 @@
-`include "read_item.sv"
 class read_monitor extends uvm_monitor;
   `uvm_component_utils(read_monitor)
 
