@@ -1,21 +1,35 @@
-class write_seq#(parameter WIDTH=8) extends uvm_sequence#(write_item#(WIDTH));
-  `uvm_object_param_utils(write_seq)
+class write_sequence extends uvm_sequence#(write_item);
+  `uvm_object_utils(write_sequence)
   
-  rand int num = 20;
+  int i;
   
-  constraint c_num{
-    num>15;
-  }
-  
-  function new(string name="write_seq");
+  function new(string name = "write_sequence");
     super.new(name);
   endfunction
-  
+ 
   virtual task body();
-    repeat(num) begin
-      `uvm_do(req)
+    i = 3;
+    repeat(10) begin
+      if(i==0) begin
+        req = write_item::type_id::create("req");
+        wait_for_grant();
+        assert(req.randomize());
+        send_request(req);
+        wait_for_item_done();
+      end
+      else if(i==1) begin
+        req = write_item::type_id::create("req");
+        start_item(req);
+        assert(req.randomize());
+        finish_item(req);
+      end
+      else if(i==2) begin
+        `uvm_do(req)
+      end
+      else begin
+        `uvm_do_with(req, {req.w_en == 1;})
+      end
     end
   endtask
 endclass
-  
-  
+      
