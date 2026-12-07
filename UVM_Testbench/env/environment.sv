@@ -1,25 +1,34 @@
-class environment#(parameter WIDTH=8) extends uvm_env;
-  `uvm_component_param_utils(environment#(WIDTH))
+class environment extends uvm_env;
+  `uvm_component_utils(environment)
   
-  scoreboard #(WIDTH) scb;
-  read_agent #(WIDTH) ra;
-  write_agent #(WIDTH) wa;
+  scoreboard scb;
+  coverage cov;
+  read_agent r_agent;
+  write_agent w_agent;
   
-  function new(string name = "environment", uvm_component parent = null);
+  function new(string name = "environment", uvm_component parent);
     super.new(name, parent);
   endfunction
   
-  virtual function void build_phase(uvm_phase phase);
+  function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    scb = scoreboard#(WIDTH)::type_id::create("scb",this);
-    ra = read_agent#(WIDTH)::type_id::create("ra", this);
-    wa = write_agent#(WIDTH)::type_id::create("wa", this);
+    cov = coverage::type_id::create("cov", this);
+    scb = scoreboard::type_id::create("scb", this);
+    r_agent = read_agent::type_id::create("r_agent", this);
+    w_agent = write_agent::type_id::create("w_agent", this);
+    
   endfunction
   
-  virtual function void connect_phase(uvm_phase phase);
+  function void connect_phase(uvm_phase phase);
     super.connect_phase(phase);
-    ra.ap.connect(scb.read_fifo.analysis_export);
-    wa.ap.connect(scb.write_fifo.analysis_export);
+    
+    //monitor to scoreboard
+    r_agent.r_mon.mon_exp.connect(scb.read_fifo.analysis_export);
+    w_agent.w_mon.mon_exp.connect(scb.write_fifo.analysis_export);
+    
+    //monitor to coverage
+    w_agent.w_mon.mon_exp.connect(cov.w_imp);
+    r_agent.r_mon.mon_exp.connect(cov.r_imp);
   endfunction
   
 endclass
