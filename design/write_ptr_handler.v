@@ -12,10 +12,9 @@ module wr_ptr_handler #(parameter WIDTH = 4)(input wclk,
   wire [WIDTH-1:0] b_wr_ptr_nxt = b_wr_ptr+(w_en&!full);
   wire [WIDTH-1:0] g_wr_ptr_nxt = (b_wr_ptr_nxt>>1) ^ b_wr_ptr_nxt;
   
-  
   assign wfull = (g_wr_ptr_nxt == {~g_rd_ptr_sync[WIDTH-1:WIDTH-2],g_rd_ptr_sync[WIDTH-3:0]});
   
-  always@(posedge wclk) begin
+  always@(posedge wclk or posedge wrst) begin
     if(wrst) begin
       full<=0;
       b_wr_ptr<=0;

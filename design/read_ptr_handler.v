@@ -13,7 +13,7 @@ module rd_ptr_handler#(parameter WIDTH=4)(input rclk,
   assign g_rd_ptr_nxt = (b_rd_ptr_nxt>>1) ^ b_rd_ptr_nxt;
   assign rempty = g_wr_ptr_sync==g_rd_ptr_nxt;
   
-  always@(posedge rclk) begin
+  always@(posedge rclk or posedge r_rst) begin
     if(r_rst) begin
       empty<=1'b1;
       b_rd_ptr<=0;
