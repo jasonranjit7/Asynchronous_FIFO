@@ -27,12 +27,12 @@ package fifo_pkg;
   `include "environment.sv"
 
   // 6. Sequences & Virtual Sequences
-  `include "write_seq.sv"
-  `include "read_seq.sv"
+  `include "write_sequence.sv"
+  `include "read_sequence.sv"
   `include "virtual_seq.sv"
 
   // 7. Tests
-  `include "base_test.sv"
+  `include "my_test.sv"
   `include "rand_test.sv"
 
 endpackage : fifo_pkg
