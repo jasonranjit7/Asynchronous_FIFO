@@ -1,0 +1,32 @@
+[tasks]
+
+bmc
+prove 
+cover
+
+[options]
+bmc: mode bmc
+prove: mode prove
+cover: mode cover
+depth 45
+multiclock on
+
+[engines]
+smtbmc yices
+
+[script]
+read -formal -sv async_fifo.v
+read -formal -sv synchroniser.v
+read -formal -sv read_ptr_handler.v
+read -formal -sv write_ptr_handler.v
+read -formal -sv fifo_mem.v
+read -formal -sv sva_module.sv
+prep -top async_fifo
+
+[files]
+../design/async_fifo.v
+../design/synchroniser.v
+../design/read_ptr_handler.v
+../design/write_ptr_handler.v
+../design/fifo_mem.v
+sva_module/sva_module.sv

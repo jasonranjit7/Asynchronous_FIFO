@@ -1,30 +1,31 @@
 `timescale 1ns/1ps
 
 `include "uvm_macros.svh"
-//import uvm_pkg::*;
+import uvm_pkg::*;
 `include "fifo_pkg.sv"
 `include "interface.sv"
-
+`include "sva_module/sva_module.sv"
+`include "../design/fifo_top.v"
 import fifo_pkg::*;
 
 module top_tb();
   
-  bit wclk=0;
-  bit rclk=0;
-  bit rst=0;
+  bit w_clk=0;
+  bit r_clk=0;
+  bit reset=0;
   
-  always #10 rclk = ~rclk; 
-  always #7 wclk = ~wclk;  
+  always #10 r_clk = ~r_clk; 
+  always #7 w_clk = ~w_clk;  
   
   initial begin
-    rst = 1;
+    reset = 1;
     #25;
-    rst = 0;
+    reset = 0;
   end
   
   
   
-  my_interface intf(.rclk(rclk), .wclk(wclk), .rst(rst));
+  my_interface intf(.rclk(r_clk), .wclk(w_clk), .rst(reset));
   
   initial begin
     $dumpfile("image.vcd");
@@ -33,9 +34,9 @@ module top_tb();
     run_test("my_test");
   end
   
-  fifo_top DUT(.wclk(intf.wclk),
-               .rclk(intf.rclk),
-               .rst(intf.rst),
+  fifo_top DUT(.wclk(w_clk),
+               .rclk(r_clk),
+               .rst(reset),
                .w_en(intf.w_en),
                .r_en(intf.r_en),
                .d_in(intf.d_in),
@@ -44,7 +45,7 @@ module top_tb();
                .full(intf.full)
               );
   
-  bind fifo_top sva_module sva_checker(
+  bind async_fifo sva_module sva_checker(
     .wclk(wclk),
     .rclk(rclk),
     .wrst(rst),
@@ -55,12 +56,12 @@ module top_tb();
     .d_out(d_out),
     .full(full),
     .empty(empty),
-    .b_wr_ptr(fifo.b_wr_ptr),
-    .b_rd_ptr(fifo.b_rd_ptr),
-    .g_wr_ptr(fifo.g_wr_ptr),
-    .g_rd_ptr(fifo.g_rd_ptr),
-    .g_rd_ptr_sync(fifo.g_rd_ptr_sync),
-    .g_wr_ptr_sync(fifo.g_wr_ptr_sync)
+    .b_wr_ptr(b_wr_ptr),
+    .b_rd_ptr(b_rd_ptr),
+    .g_wr_ptr(g_wr_ptr),
+    .g_rd_ptr(g_rd_ptr),
+    .g_rd_ptr_sync(g_rd_ptr_sync),
+    .g_wr_ptr_sync(g_wr_ptr_sync)
   );
 
 endmodule
