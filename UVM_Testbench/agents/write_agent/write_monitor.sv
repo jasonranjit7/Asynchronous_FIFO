@@ -1,3 +1,4 @@
+`include "write_item.sv"
 class write_monitor extends uvm_monitor;
   `uvm_component_utils(write_monitor)
   
@@ -24,8 +25,7 @@ class write_monitor extends uvm_monitor;
     `uvm_info("MON", "starting receiving results from dut", UVM_DEBUG)
     wait(vif.rst == 0);
     forever begin
-      @(posedge vif.wclk);
-      #1step
+      @(negedge vif.wclk);
       req = write_item::type_id::create("req");
       //vif.display();
       req.w_en = vif.w_en;

@@ -11,6 +11,13 @@ class read_item extends uvm_sequence_item;
   	`uvm_field_int(empty, UVM_DEC)
   `uvm_object_utils_end
   
+  constraint c{
+    r_en dist{
+      1'b0 := 50,
+      1'b1 := 50
+    };
+  }
+  
   function new(string name = "read_item");
     super.new(name);
   endfunction

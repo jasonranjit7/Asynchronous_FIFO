@@ -20,13 +20,14 @@ class write_driver extends uvm_driver#(write_item);
     wait(vif.rst == 0);
     forever begin
       seq_item_port.get_next_item(req);
-      if (req.w_en) begin
-        // Wait on wclk edges until space opens up in the FIFO
-        do @(posedge vif.wclk); while (vif.full);
+      @(posedge vif.wclk);
+      if (!vif.rst) begin
         vif.w_en <= 1'b1;
         vif.d_in <= req.d_in;
-        @(posedge vif.wclk);
+      end
+      else begin
         vif.w_en <= 1'b0;
+        vif.d_in <= '0;
       end
       seq_item_port.item_done();
     end

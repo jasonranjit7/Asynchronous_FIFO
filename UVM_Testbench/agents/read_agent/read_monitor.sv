@@ -1,3 +1,4 @@
+`include "read_item.sv"
 class read_monitor extends uvm_monitor;
   `uvm_component_utils(read_monitor)
 
@@ -17,21 +18,19 @@ class read_monitor extends uvm_monitor;
   endfunction
 
   task run_phase(uvm_phase phase);
-    bit valid_rd_d = 0;
+    //bit valid_rd_d = 0;
     `uvm_info("MON", "starting receiving results from dut", UVM_DEBUG)
     wait(vif.rst == 0);
     forever begin
-      @(posedge vif.rclk);
-      #1step;
-      if (valid_rd_d) begin
+      @(negedge vif.rclk);
+      if (!vif.rst) begin
         req = read_item::type_id::create("req");
-        req.r_en  = 1'b1;
-        req.empty = 1'b0;
+        req.r_en  = vif.r_en;
+        req.empty = vif.empty;
         req.d_out = vif.d_out;
         //req.display_all();
         mon_exp.write(req);
       end
-      valid_rd_d = (vif.r_en && !vif.empty);
     end
   endtask
 endclass

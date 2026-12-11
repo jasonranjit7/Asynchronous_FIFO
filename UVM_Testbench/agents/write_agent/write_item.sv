@@ -16,7 +16,12 @@ class write_item extends uvm_sequence_item;
   endfunction
   
   constraint c{
-    d_in >5;
+    d_in dist {
+      8'h00 		:= 30,
+      [8'h01:8'h7F] := 20,
+      [8'h80:8'hFE] := 20,
+      8'hFF			:= 30
+    };
   }
   
   function void display();
