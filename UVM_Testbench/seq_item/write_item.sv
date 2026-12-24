@@ -14,11 +14,7 @@ class write_item extends uvm_sequence_item;
   function new(string name = "write_item");
     super.new(name);
   endfunction
-  
-  constraint c{
-    d_in >5;
-  }
-  
+    
   function void display();
     `uvm_info(get_type_name(), $sformatf("w_en = %b ,d_in = %d ", w_en, d_in), UVM_MEDIUM)
   endfunction

@@ -1,34 +1,27 @@
 class read_sequence extends uvm_sequence#(read_item);
   `uvm_object_utils(read_sequence)
   
-  int i;
+  int num = 30;
   
   function new(string name = "read_sequence");
     super.new(name);
   endfunction
  
   virtual task body();
-    i = 3;
-    repeat(5) begin
-      if(i==0) begin
-        req = read_item::type_id::create("req");
-        wait_for_grant();
-        assert(req.randomize());
-        send_request(req);
-        wait_for_item_done();
-      end
-      else if(i==1) begin
-        req = read_item::type_id::create("req");
-        start_item(req);
-        assert(req.randomize());
-        finish_item(req);
-      end
-      else if(i==2) begin
-        `uvm_do(req)
-      end
-      else begin
-        `uvm_do_with(req, {req.r_en == 1;})
-      end
+    repeat(num) begin
+    // Idle cycle 1
+    req = read_item::type_id::create("req");
+    start_item(req);
+    if (!req.randomize() with { r_en == 0; })
+      `uvm_error("RND", "Failed to randomize idle read_item")
+    finish_item(req);
+
+    // Unconstrained random cycle
+    req = read_item::type_id::create("req");
+    start_item(req);
+    if (!req.randomize())
+      `uvm_error("RND", "Failed to randomize read_item")
+    finish_item(req);
     end
   endtask
 endclass
