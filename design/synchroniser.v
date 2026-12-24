@@ -5,8 +5,6 @@ module synchroniser#(parameter WIDTH=4)
    output reg [WIDTH-1:0] d_out
   );
   
-  reg [WIDTH-1:0] q1;
-  
   always@(posedge clk or posedge rst) begin
     if(rst) begin
       q1<=0;
