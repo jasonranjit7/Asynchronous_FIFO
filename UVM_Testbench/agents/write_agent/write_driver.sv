@@ -22,7 +22,7 @@ class write_driver extends uvm_driver#(write_item);
       seq_item_port.get_next_item(req);
       @(posedge vif.wclk);
       if (!vif.rst) begin
-        vif.w_en <= 1'b1;
+        vif.w_en <= req.w_en;
         vif.d_in <= req.d_in;
       end
       else begin

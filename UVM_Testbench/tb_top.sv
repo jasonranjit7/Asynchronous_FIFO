@@ -23,8 +23,6 @@ module top_tb();
     reset = 0;
   end
   
-  
-  
   my_interface intf(.rclk(r_clk), .wclk(w_clk), .rst(reset));
   
   initial begin

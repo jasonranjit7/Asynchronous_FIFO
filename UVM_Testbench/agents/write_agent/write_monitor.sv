@@ -1,4 +1,3 @@
-`include "write_item.sv"
 class write_monitor extends uvm_monitor;
   `uvm_component_utils(write_monitor)
   
@@ -26,12 +25,14 @@ class write_monitor extends uvm_monitor;
     wait(vif.rst == 0);
     forever begin
       @(negedge vif.wclk);
-      req = write_item::type_id::create("req");
-      //vif.display();
-      req.w_en = vif.w_en;
-      req.d_in = vif.d_in;
-      req.full = vif.full;
-      mon_exp.write(req);
+      if (!vif.rst) begin
+        req = write_item::type_id::create("req");
+        //vif.display();
+        req.w_en = vif.w_en;
+        req.d_in = vif.d_in;
+        req.full = vif.full;
+        mon_exp.write(req);
+      end
       
     end
   endtask

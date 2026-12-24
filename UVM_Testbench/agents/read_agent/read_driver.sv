@@ -1,4 +1,3 @@
-`include "read_item.sv"
 class read_driver extends uvm_driver#(read_item);
   `uvm_component_utils(read_driver)
 
