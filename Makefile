@@ -6,7 +6,7 @@ SBY_TASK  ?=
 JOBS      ?= 0
 PLUSARGS  ?=
 
-VFLAGS := --binary -sv --timing --timescale 1ns/1ps --coverage \
+VFLAGS := --binary -sv --timing --timescale 1ns/1ps --coverage --trace-vcd \
           +define+UVM_NO_DPI \
           +incdir+$(UVM_HOME) \
           -I. -Iagent -Ienvironment -Itests -Isva_module -Icoverage -I../design/ \
